@@ -1,0 +1,4 @@
+motif_id	pattern	target_type	description	GO	KEGG	pathway
+custom_mag	MAG	protein	Custom translated ORF motif	GO:9999999		custom motif scan
+basic_lys_cluster	K{4,}	protein	Lysine-rich basic cluster	GO:0005634		nuclear localization clue
+poly_a_signal	AATAAA|ATTAAA	nucleotide	Polyadenylation signal candidate			mRNA processing

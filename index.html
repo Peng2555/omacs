@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>课题组多组学分析平台</title>
+    <link rel="stylesheet" href="assets/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="项目导航">
+        <div class="brand">
+          <div class="brand-mark">B</div>
+          <div>
+            <h1>多组学分析平台</h1>
+            <p>第一阶段工作台</p>
+          </div>
+        </div>
+
+        <section class="panel new-project-panel" aria-labelledby="new-project-title">
+          <div class="panel-head">
+            <h2 id="new-project-title">新建项目</h2>
+          </div>
+          <form id="project-form" class="stack">
+            <label>
+              项目名称
+              <input id="project-name" type="text" placeholder="例如：盐胁迫转录组" required />
+            </label>
+            <label>
+              物种
+              <input id="project-organism" type="text" placeholder="例如：Arabidopsis thaliana" />
+            </label>
+            <label>
+              研究说明
+              <textarea id="project-description" rows="3" placeholder="处理条件、样本背景、核心问题"></textarea>
+            </label>
+            <button class="primary" type="submit">创建项目</button>
+          </form>
+        </section>
+
+        <section class="panel project-list-panel" aria-labelledby="project-list-title">
+          <div class="panel-head">
+            <h2 id="project-list-title">项目列表</h2>
+            <button id="seed-demo" class="ghost compact" type="button">载入示例</button>
+          </div>
+          <div id="project-list" class="project-list"></div>
+        </section>
+      </aside>
+
+      <main class="workspace">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Workspace</p>
+            <h2 id="active-project-title">请选择或创建项目</h2>
+            <p id="active-project-subtitle" class="muted">项目、样本、数据表、图表和报告都会保存在当前浏览器。</p>
+          </div>
+          <div class="topbar-actions">
+            <button id="export-project" class="secondary" type="button" disabled>导出项目 JSON</button>
+            <label class="file-button secondary">
+              导入项目 JSON
+              <input id="import-project-json" type="file" accept=".json,application/json" />
+            </label>
+            <button id="delete-project" class="danger" type="button" disabled>删除当前项目</button>
+          </div>
+        </header>
+
+        <section class="metrics" aria-label="项目概览">
+          <div class="metric">
+            <span id="metric-datasets">0</span>
+            <p>数据集</p>
+          </div>
+          <div class="metric">
+            <span id="metric-samples">0</span>
+            <p>样本</p>
+          </div>
+          <div class="metric">
+            <span id="metric-features">0</span>
+            <p>特征总数</p>
+          </div>
+          <div class="metric">
+            <span id="metric-shortlist">0</span>
+            <p>候选对象</p>
+          </div>
+        </section>
+
+        <section class="tabs" aria-label="功能区域">
+          <button class="tab active" type="button" data-tab="import">数据导入</button>
+          <button class="tab" type="button" data-tab="explore">检索浏览</button>
+          <button class="tab" type="button" data-tab="visual">可视化</button>
+          <button class="tab" type="button" data-tab="report">报告导出</button>
+        </section>
+
+        <section id="tab-import" class="tab-panel active">
+          <div class="two-column">
+            <section class="panel" aria-labelledby="upload-title">
+              <div class="panel-head">
+                <h2 id="upload-title">上传数据</h2>
+              </div>
+              <form id="upload-form" class="stack">
+                <label>
+                  数据集名称
+                  <input id="dataset-name" type="text" placeholder="例如：DEG_control_vs_treat" required />
+                </label>
+                <div class="form-grid">
+                  <label>
+                    组学类型
+                    <select id="omics-type">
+                      <option value="transcriptome">转录组</option>
+                      <option value="metabolome">代谢组</option>
+                      <option value="proteome">蛋白组</option>
+                      <option value="genome">基因组</option>
+                      <option value="custom">其他</option>
+                    </select>
+                  </label>
+                  <label>
+                    数据类型
+                    <select id="dataset-type">
+                      <option value="expression">表达/定量矩阵</option>
+                      <option value="differential">差异分析结果</option>
+                      <option value="metadata">样本信息表</option>
+                      <option value="annotation">注释/通用表格</option>
+                    </select>
+                  </label>
+                </div>
+                <label class="dropzone">
+                  <input id="data-file" type="file" accept=".csv,.tsv,.txt" required />
+                  <span>选择 CSV、TSV 或 TXT 文件</span>
+                </label>
+                <button id="upload-submit" class="primary" type="submit" disabled>导入到项目</button>
+              </form>
+            </section>
+
+            <section class="panel" aria-labelledby="import-guide-title">
+              <div class="panel-head">
+                <h2 id="import-guide-title">推荐字段</h2>
+              </div>
+              <div class="schema-grid">
+                <div>
+                  <h3>表达/定量矩阵</h3>
+                  <p>首列为基因、蛋白或代谢物 ID，后续列为样本定量值。</p>
+                </div>
+                <div>
+                  <h3>差异结果</h3>
+                  <p>建议包含 `log2FC`、`pvalue`、`padj/FDR`、`symbol/name`。</p>
+                </div>
+                <div>
+                  <h3>样本信息</h3>
+                  <p>建议包含 `sample`、`group`、`batch`、`condition`。</p>
+                </div>
+                <div>
+                  <h3>通用表格</h3>
+                  <p>可作为注释表、候选基因表或测序公司结果表导入。</p>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <section class="panel" aria-labelledby="datasets-title">
+            <div class="panel-head">
+              <h2 id="datasets-title">已导入数据集</h2>
+              <button id="delete-dataset" class="danger compact" type="button" disabled>删除选中</button>
+            </div>
+            <div id="dataset-list" class="dataset-list empty-state">还没有导入数据。</div>
+          </section>
+        </section>
+
+        <section id="tab-explore" class="tab-panel">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>检索目标基因、蛋白或代谢物</h2>
+              <button id="add-first-search" class="secondary compact" type="button" disabled>加入候选</button>
+            </div>
+            <div class="search-row">
+              <input id="global-search" type="search" placeholder="输入 Gene ID、Symbol、代谢物名称、蛋白 ID 或变异位点" />
+              <button id="run-search" class="primary" type="button">检索</button>
+            </div>
+            <div id="search-results" class="table-wrap empty-state">输入关键词后开始检索。</div>
+          </div>
+
+          <div class="two-column">
+            <section class="panel">
+              <div class="panel-head">
+                <h2>数据表预览</h2>
+                <button id="export-current-table" class="secondary compact" type="button" disabled>导出 CSV</button>
+              </div>
+              <div class="form-grid">
+                <label>
+                  选择数据集
+                  <select id="preview-dataset"></select>
+                </label>
+                <label>
+                  表内过滤
+                  <input id="table-filter" type="search" placeholder="按任意字段过滤" />
+                </label>
+              </div>
+              <div id="table-preview" class="table-wrap empty-state">请选择数据集。</div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head">
+                <h2>候选对象篮</h2>
+                <button id="clear-shortlist" class="ghost compact" type="button">清空</button>
+              </div>
+              <div id="shortlist" class="shortlist empty-state">暂无候选对象。</div>
+            </section>
+          </div>
+        </section>
+
+        <section id="tab-visual" class="tab-panel">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>基础可视化</h2>
+              <div class="panel-actions">
+                <label>
+                  数据集
+                  <select id="visual-dataset"></select>
+                </label>
+                <button id="render-visual" class="primary compact" type="button">生成图表</button>
+              </div>
+            </div>
+            <div class="visual-controls">
+              <label>
+                目标对象
+                <input id="feature-focus" type="text" placeholder="用于表达量柱状图，可留空" />
+              </label>
+              <label>
+                |log2FC| 阈值
+                <input id="fc-threshold" type="number" value="1" min="0" step="0.1" />
+              </label>
+              <label>
+                P/FDR 阈值
+                <input id="p-threshold" type="number" value="0.05" min="0" max="1" step="0.01" />
+              </label>
+            </div>
+            <div id="visual-output" class="visual-output empty-state">选择数据集后生成图表。</div>
+          </div>
+        </section>
+
+        <section id="tab-report" class="tab-panel">
+          <div class="two-column">
+            <section class="panel">
+              <div class="panel-head">
+                <h2>分析报告</h2>
+              </div>
+              <label>
+                本次分析结论
+                <textarea id="report-notes" rows="8" placeholder="记录候选基因、代谢物、图表解读和下一步验证计划"></textarea>
+              </label>
+              <div class="button-row">
+                <button id="download-report" class="primary" type="button" disabled>导出 HTML 报告</button>
+                <button id="copy-summary" class="secondary" type="button" disabled>复制摘要</button>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head">
+                <h2>报告预览</h2>
+              </div>
+              <div id="report-preview" class="report-preview empty-state">创建项目并导入数据后会生成预览。</div>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script src="assets/app.js"></script>
+  </body>
+</html>

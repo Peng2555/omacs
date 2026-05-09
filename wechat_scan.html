@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>微信扫码确认登录</title>
+    <link rel="stylesheet" href="assets/styles.css" />
+  </head>
+  <body class="scan-body">
+    <main class="scan-card">
+      <div class="scan-icon">微</div>
+      <h1>确认登录 Omics Nexus</h1>
+      <p>这是本地演示扫码确认页。真实部署时可配置微信开放平台 AppID/AppSecret，改用微信官方扫码登录。</p>
+      <label>
+        微信昵称
+        <input id="scan-nickname" type="text" value="微信用户" />
+      </label>
+      <button id="scan-confirm" class="primary" type="button">确认登录</button>
+      <p id="scan-status" class="muted"></p>
+    </main>
+    <script src="assets/wechat_scan.js"></script>
+  </body>
+</html>
